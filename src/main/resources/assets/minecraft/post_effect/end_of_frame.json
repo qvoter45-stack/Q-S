@@ -1,0 +1,90 @@
+{
+  "targets": {
+    "bright": {},
+    "blur_a": {},
+    "blur_b": {},
+    "swap": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:post/blit",
+      "fragment_shader": "colorbloom:post/bright",
+      "inputs": [ { "sampler_name": "In", "target": "minecraft:main" } ],
+      "output": "bright",
+      "uniforms": {
+        "BloomConfig": [
+          { "name": "Threshold", "type": "float", "value": 0.75 },
+          { "name": "Knee",      "type": "float", "value": 0.25 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:post/blit",
+      "fragment_shader": "colorbloom:post/blur",
+      "inputs": [ { "sampler_name": "In", "target": "bright" } ],
+      "output": "blur_a",
+      "uniforms": {
+        "BlurConfig": [
+          { "name": "Direction", "type": "vec2",  "value": [1.0, 0.0] },
+          { "name": "Radius",    "type": "float", "value": 1.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:post/blit",
+      "fragment_shader": "colorbloom:post/blur",
+      "inputs": [ { "sampler_name": "In", "target": "blur_a" } ],
+      "output": "blur_b",
+      "uniforms": {
+        "BlurConfig": [
+          { "name": "Direction", "type": "vec2",  "value": [0.0, 1.0] },
+          { "name": "Radius",    "type": "float", "value": 1.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:post/blit",
+      "fragment_shader": "colorbloom:post/blur",
+      "inputs": [ { "sampler_name": "In", "target": "blur_b" } ],
+      "output": "blur_a",
+      "uniforms": {
+        "BlurConfig": [
+          { "name": "Direction", "type": "vec2",  "value": [1.0, 0.0] },
+          { "name": "Radius",    "type": "float", "value": 3.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:post/blit",
+      "fragment_shader": "colorbloom:post/blur",
+      "inputs": [ { "sampler_name": "In", "target": "blur_a" } ],
+      "output": "blur_b",
+      "uniforms": {
+        "BlurConfig": [
+          { "name": "Direction", "type": "vec2",  "value": [0.0, 1.0] },
+          { "name": "Radius",    "type": "float", "value": 3.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:post/blit",
+      "fragment_shader": "colorbloom:post/composite",
+      "inputs": [
+        { "sampler_name": "Scene", "target": "minecraft:main" },
+        { "sampler_name": "Bloom", "target": "blur_b" }
+      ],
+      "output": "swap",
+      "uniforms": {
+        "CompositeConfig": [
+          { "name": "Intensity", "type": "float", "value": 0.9 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:post/blit",
+      "fragment_shader": "colorbloom:post/copy",
+      "inputs": [ { "sampler_name": "In", "target": "swap" } ],
+      "output": "minecraft:main"
+    }
+  ]
+}
