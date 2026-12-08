@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "colorbloom",
+	"version": "${version}",
+	"name": "Color Bloom",
+	"description": "Coloured bloom post-processing effect.",
+	"authors": [
+		"me"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/colorbloom/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.example.colorbloom.ColorBloomClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
