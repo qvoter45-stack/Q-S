@@ -12,9 +12,9 @@ layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
 // Tweak these:
-const float INTENSITY  = 1.4;  // overall bloom strength
-const float SATURATION = 1.15; // colour richness of the glow (1.0 = unchanged)
-const float STREAK     = 0.35; // diagonal light rays (0.0 = off)
+const float INTENSITY  = 1.0;  // overall bloom strength
+const float SATURATION = 1.0;  // colour richness of the glow (1.0 = unchanged)
+const float STREAK     = 0.0;  // diagonal light rays (0.0 = off)
 
 void main() {
     vec4 scene = texture(SceneSampler, texCoord);
