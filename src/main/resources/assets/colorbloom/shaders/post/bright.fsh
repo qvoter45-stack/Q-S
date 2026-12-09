@@ -11,19 +11,21 @@ layout(location = 0) out vec4 fragColor;
 // If too many things glow by day (leaves, flowers), RAISE the DAY values.
 // If too few things glow by day, LOWER them.
 const float THR_COLORED_DAY   = 0.84;  // coloured things (ores, lava, lamps)
-const float THR_COLORED_NIGHT = 0.50;
+const float THR_VIVID_DAY     = 0.60;  // VERY saturated things by day (sides of glowing blocks: glowstone, lava, lamps)
+const float THR_COLORED_NIGHT = 0.30;
 const float THR_GREY_DAY      = 1.10;  // grey/white things (sun, snow, clouds, sky). >1 = never glow
-const float THR_GREY_NIGHT    = 0.80;
+const float THR_GREY_NIGHT    = 0.60;
 const float THR_FIRE_DAY      = 0.74;  // fire / lava / flames
-const float THR_FIRE_NIGHT    = 0.60;
+const float THR_FIRE_NIGHT    = 0.40;
 const float THR_SPREAD_DAY    = 0.76;  // shaded sides of glowing blocks
-const float THR_SPREAD_NIGHT  = 0.50;
+const float THR_SPREAD_NIGHT  = 0.30;
 const float KNEE = 0.12;               // softness of the thresholds
 
 const float BIG_AREA_STRENGTH = 0.0;    // glow kept on big grey/white areas (0 = none)
 const float COLORED_BIG_STRENGTH = 0.9; // glow kept on big, strongly coloured glowing blocks
 const float EMISSIVE_BOOST = 1.5;       // extra strength for coloured glowing pixels
 const float FIRE_BOOST = 1.5;           // extra strength for fire
+const float REL_STRENGTH = 0.8;         // darkness only: things much brighter than their surroundings glow (sculk dots, dim lights)
 const float SPREAD_RADIUS = 10.0;       // how far a bright coloured pixel lends its glow to neighbours (0 = off)
 
 const vec2 DIRS[8] = vec2[8](
@@ -52,6 +54,7 @@ void main() {
 
     // strongly coloured pixel? (lava, ores, flames yes; blue sky, snow, sun no)
     float colored = smoothstep(0.45, 0.80, sat);
+    float vivid = smoothstep(0.62, 0.80, sat);
 
     // fire: bright orange / yellow-orange
     float rr = max(c.r, 1e-4);
@@ -68,7 +71,8 @@ void main() {
     }
     float spread = nearBright * step(0.45, sat) * step(0.4, br) * step(0.5, SPREAD_RADIUS);
 
-    float thrColored = mix(THR_COLORED_DAY, THR_COLORED_NIGHT, dark);
+    float thrColoredDay = mix(THR_COLORED_DAY, THR_VIVID_DAY, vivid);
+    float thrColored = mix(thrColoredDay, THR_COLORED_NIGHT, dark);
     float thrGrey    = mix(THR_GREY_DAY, THR_GREY_NIGHT, dark);
     float thrFire    = mix(THR_FIRE_DAY, THR_FIRE_NIGHT, dark);
 
@@ -82,12 +86,16 @@ void main() {
 
     // Small lights are surrounded by darker pixels; big bright areas are not.
     float bright = 0.0;
+    float sum = 0.0;
     for (int i = 0; i < 8; i++) {
-        bright += step(0.7, peak(texture(InSampler, texCoord + DIRS[i] * px * 6.0).rgb));
-        bright += step(0.7, peak(texture(InSampler, texCoord + DIRS[i] * px * 16.0).rgb));
-        bright += step(0.7, peak(texture(InSampler, texCoord + DIRS[i] * px * 30.0).rgb));
+        float p1 = peak(texture(InSampler, texCoord + DIRS[i] * px * 6.0).rgb);
+        float p2 = peak(texture(InSampler, texCoord + DIRS[i] * px * 16.0).rgb);
+        float p3 = peak(texture(InSampler, texCoord + DIRS[i] * px * 30.0).rgb);
+        bright += step(0.7, p1) + step(0.7, p2) + step(0.7, p3);
+        sum += p1 + p2 + p3;
     }
     float frac = bright / 24.0;
+    float localMean = sum / 24.0;
     float small = 1.0 - smoothstep(0.25, 0.6, frac);
     float bigColored = smoothstep(0.55, 0.85, sat) * COLORED_BIG_STRENGTH;
     float weight = max(mix(BIG_AREA_STRENGTH, 1.0, small), bigColored);
@@ -96,5 +104,12 @@ void main() {
     float boost = (1.0 + EMISSIVE_BOOST * colored) * (1.0 + FIRE_BOOST * fire);
 
     // keep the pixel's own colour so the glow is coloured
-    fragColor = vec4(c * contrib * weight * boost, 1.0);
+    vec3 outAbs = c * contrib * weight * boost;
+
+    // In the dark: anything clearly brighter than its surroundings glows (sculk, dim lights)
+    float rel = br - localMean;
+    float relGlow = smoothstep(0.12, 0.35, rel) * smoothstep(0.20, 0.40, br);
+    vec3 outRel = c * relGlow * dark * REL_STRENGTH * (1.0 + 0.5 * EMISSIVE_BOOST * colored);
+
+    fragColor = vec4(max(outAbs, outRel), 1.0);
 }
