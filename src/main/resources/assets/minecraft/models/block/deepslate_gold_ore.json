@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "particle": "minecraft:block/deepslate_gold_ore",
   "all": "minecraft:block/deepslate_gold_ore",

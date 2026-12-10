@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "particle": "minecraft:block/gilded_blackstone",
   "all": "minecraft:block/gilded_blackstone",

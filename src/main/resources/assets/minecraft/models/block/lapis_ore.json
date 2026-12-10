@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "particle": "minecraft:block/lapis_ore",
   "all": "minecraft:block/lapis_ore",

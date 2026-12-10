@@ -30,5 +30,5 @@ void main() {
     glow = max(mix(vec3(l), glow, SATURATION), vec3(0.0));
 
     // glow adds up to a white-hot core where it is strongest
-    fragColor = vec4(scene.rgb + glow * INTENSITY, scene.a);
+    fragColor = vec4(scene.rgb + glow * INTENSITY, 1.0);
 }

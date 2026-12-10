@@ -21,7 +21,7 @@
         {
           "sampler_name": "In",
           "target": "minecraft:main",
-          "bilinear": true
+          "bilinear": false
         }
       ],
       "output": "cb_bright"

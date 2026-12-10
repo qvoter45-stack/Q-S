@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "particle": "minecraft:block/gold_ore",
   "all": "minecraft:block/gold_ore",

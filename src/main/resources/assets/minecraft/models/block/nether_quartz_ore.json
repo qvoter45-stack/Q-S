@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "particle": "minecraft:block/nether_quartz_ore",
   "all": "minecraft:block/nether_quartz_ore",
