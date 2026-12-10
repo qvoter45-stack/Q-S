@@ -1,0 +1,43 @@
+name: sources
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sources.yml'
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Decompile Minecraft
+        run: |
+          chmod +x gradlew
+          ./gradlew genSources --no-daemon
+      - name: Collect render code and shaders
+        run: |
+          mkdir -p out
+          for J in $(find ~/.gradle .gradle -name "*sources.jar" 2>/dev/null); do
+            if unzip -l "$J" | grep -q "net/minecraft/client/renderer/LevelRenderer.java"; then
+              echo "sources: $J"
+              unzip -q -o "$J" "net/minecraft/client/renderer/*" "net/minecraft/client/Minecraft.java" "com/mojang/blaze3d/*" -d out/src || true
+              break
+            fi
+          done
+          for J in $(find ~/.gradle .gradle -name "*.jar" -size +5M 2>/dev/null | grep -v sources); do
+            if unzip -l "$J" | grep -q "assets/minecraft/shaders/"; then
+              echo "assets: $J"
+              unzip -q -o "$J" "assets/minecraft/shaders/*" "assets/minecraft/post_effect/*" -d out/assets || true
+              break
+            fi
+          done
+          cd out && zip -qr ../mc-render-reference.zip . && cd ..
+          ls -la mc-render-reference.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mc-render-reference
+          path: mc-render-reference.zip
